@@ -1,0 +1,16 @@
+name: chmod
+on:
+  push:
+    paths: ['.github/workflows/chmod.yml']
+permissions:
+  contents: write
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          git update-index --chmod=+x hooks/post-command check_page.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "The hook is executable" && git push
