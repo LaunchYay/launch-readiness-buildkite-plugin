@@ -1,0 +1,19 @@
+name: Launch Readiness
+description: Looks at the page you just deployed the way a stranger, a chat app and a search engine get it, and annotates the build with what to mend
+author: https://launchyay.com
+requirements:
+  - python3
+configuration:
+  properties:
+    url:
+      type: string
+    links:
+      type: integer
+      minimum: 0
+    fail:
+      type: boolean
+    annotate:
+      type: boolean
+  required:
+    - url
+  additionalProperties: false
