@@ -13,7 +13,7 @@ steps:
   - label: ":rocket: Deploy"
     command: ./deploy.sh
     plugins:
-      - LaunchYay/launch-readiness#v1.0.0:
+      - LaunchYay/launch-readiness#v1.0.1:
           url: https://example.com
 ```
 
@@ -23,7 +23,7 @@ Only warn, and open more of the page's own links:
 steps:
   - command: ./deploy.sh
     plugins:
-      - LaunchYay/launch-readiness#v1.0.0:
+      - LaunchYay/launch-readiness#v1.0.1:
           url: https://staging.example.com
           links: 60
           fail: false
