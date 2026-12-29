@@ -9,7 +9,7 @@ setup() {
 # python3 is stubbed: the check itself is tested at github.com/LaunchYay/launch-readiness
 
 @test "Nothing to mend: annotates and passes" {
-  stub python3 "* : echo 'OK    title: 20 characters'"
+  stub python3 "* * * * : echo 'OK    title: 20 characters'"
   stub buildkite-agent "annotate --style success --context launch-readiness-1 : cat"
   run "$PWD/hooks/post-command"
   assert_success
@@ -19,7 +19,7 @@ setup() {
 }
 
 @test "Something to mend: annotates and fails the step" {
-  stub python3 "* : echo 'MEND  title: none'; exit 1"
+  stub python3 "* * * * : echo 'MEND  title: none'; exit 1"
   stub buildkite-agent "annotate --style error --context launch-readiness-1 : cat"
   run "$PWD/hooks/post-command"
   assert_failure 1
@@ -30,7 +30,7 @@ setup() {
 
 @test "fail: false only warns" {
   export BUILDKITE_PLUGIN_LAUNCH_READINESS_FAIL="false"
-  stub python3 "* : echo 'MEND  title: none'; exit 1"
+  stub python3 "* * * * : echo 'MEND  title: none'; exit 1"
   stub buildkite-agent "annotate --style warning --context launch-readiness-1 : cat"
   run "$PWD/hooks/post-command"
   assert_success
@@ -39,7 +39,7 @@ setup() {
 }
 
 @test "What the page says can't put HTML in the annotation" {
-  stub python3 "* : echo 'LOOK  title: <img src=x>'"
+  stub python3 "* * * * : echo 'LOOK  title: <img src=x>'"
   stub buildkite-agent "annotate --style success --context launch-readiness-1 : cat"
   run "$PWD/hooks/post-command"
   assert_success
@@ -50,7 +50,7 @@ setup() {
 
 @test "annotate: false leaves the annotation out" {
   export BUILDKITE_PLUGIN_LAUNCH_READINESS_ANNOTATE="false"
-  stub python3 "* : echo 'OK    title: 20 characters'"
+  stub python3 "* * * * : echo 'OK    title: 20 characters'"
   run "$PWD/hooks/post-command"
   assert_success
   unstub python3
