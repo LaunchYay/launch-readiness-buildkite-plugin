@@ -1,0 +1,42 @@
+#!/bin/bash
+# Runs after the step's own command. When that failed, there is nothing new to look at.
+set -euo pipefail
+
+if [[ "${BUILDKITE_COMMAND_EXIT_STATUS:-0}" != "0" ]]; then
+  echo "The command failed, so the page isn't looked at"
+  exit 0
+fi
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+URL="${BUILDKITE_PLUGIN_LAUNCH_READINESS_URL:?"The option url is missing"}"
+LINKS="${BUILDKITE_PLUGIN_LAUNCH_READINESS_LINKS:-25}"
+FAIL="${BUILDKITE_PLUGIN_LAUNCH_READINESS_FAIL:-true}"
+ANNOTATE="${BUILDKITE_PLUGIN_LAUNCH_READINESS_ANNOTATE:-true}"
+
+echo "--- :mag: Launch readiness of ${URL}"
+STATUS=0
+FOUND="$(python3 "${DIR}/check_page.py" "${URL}" --links "${LINKS}")" || STATUS=$?
+echo "${FOUND}"
+
+if [[ "${ANNOTATE}" == "true" ]]; then
+  STYLE="success"
+  [[ "${STATUS}" == "0" ]] || STYLE="warning"
+  [[ "${STATUS}" == "0" || "${FAIL}" != "true" ]] || STYLE="error"
+  # a page writes its own title and links, so its words go in as plain text
+  {
+    echo "<strong>Launch readiness</strong>"
+    echo "<pre>"
+    echo "${URL}"
+    echo
+    grep -v '^OK ' <<< "${FOUND}" || echo "Nothing to mend."
+    echo "</pre>"
+  } | sed -e 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' \
+          -e 's/^&lt;\(\/\{0,1\}pre\)&gt;$/<\1>/' \
+          -e 's/^&lt;strong&gt;Launch readiness&lt;\/strong&gt;$/<strong>Launch readiness<\/strong>/' \
+    | buildkite-agent annotate --style "${STYLE}" --context "launch-readiness-${BUILDKITE_JOB_ID:-job}"
+fi
+
+if [[ "${STATUS}" != "0" && "${FAIL}" == "true" ]]; then
+  echo "^^^ +++"
+  exit "${STATUS}"
+fi
